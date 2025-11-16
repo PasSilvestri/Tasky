@@ -1,0 +1,476 @@
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #f4f5f7;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* Status Bar Styles */
+.status-bar {
+    background: #0079bf;
+    color: white;
+    padding: 0 20px;
+    box-sizing: border-box;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    flex-shrink: 0;
+}
+
+.logo-group {
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+}
+
+.logo-icon {
+    height: 80%;
+}
+
+.app-title {
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.controls-group {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.add-task-btn {
+    background-color: #5aac44;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.add-task-btn:hover {
+    background-color: #61bd4f;
+}
+.add-task-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.add-task-btn .plus-icon {
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+/* Toggle Switch for "Hide Completed" */
+.toggle-switch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #f0f0f0;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    background-color: #ccc;
+    border-radius: 22px;
+    transition: background-color 0.3s;
+}
+
+.slider::before {
+    content: "";
+    position: absolute;
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    border-radius: 50%;
+    transition: transform 0.3s;
+}
+
+.toggle-switch input:checked + .slider {
+    background-color: #61bd4f;
+}
+
+.toggle-switch input:checked + .slider::before {
+    transform: translateX(18px);
+}
+
+
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modal-content {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 2rem;
+    cursor: pointer;
+    color: #888;
+}
+
+.controls input,
+.controls textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 1rem;
+}
+
+.controls textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+
+.modal-save-btn {
+    flex-grow: 1; /* Allow the save button to take up available space */
+}
+
+.delete-task-btn {
+    background-color: #eb5a46;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-left: 10px;
+    transition: background-color 0.2s ease;
+}
+
+.delete-task-btn:hover {
+    background-color: #cf513d;
+}
+
+
+.tasky-board {
+    display: flex;
+    flex-grow: 1;
+    padding: 20px;
+    padding-top: 80px;
+    overflow-x: auto;
+}
+
+.task-list {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+}
+
+.task-card {
+    background-color: #fff;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    width: 280px;
+    cursor: grab;
+    position: relative;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+    transition: font-size 0.3s ease; /* Animate font size changes */
+}
+
+/* Base font size for top-level cards */
+.task-card {
+    font-size: 16px;
+}
+
+.task-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 5px;
+}
+
+.task-card-header h3 {
+    margin: 0;
+    padding-right: 60px;
+    /* Use 'em' to scale with the parent's font-size */
+    font-size: 1em; 
+}
+
+.task-card p {
+    font-size: 0.875em; /* 14px if parent is 16px */
+    color: #333;
+}
+
+.task-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 5px;
+}
+
+.action-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid #ccc;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 0.8em; /* Scale icons with card size */
+}
+
+.modify-btn {
+    color: #666;
+}
+
+.modify-btn:hover {
+    background-color: #ddd;
+}
+
+.complete-btn {
+    color: #5aac44;
+    font-weight: bold;
+}
+
+.complete-btn:hover {
+    background-color: #ddd;
+}
+
+.task-card.completed .complete-btn {
+    background-color: #5aac44;
+    border-color: #5aac44;
+    color: white;
+}
+
+.task-card.completed .complete-btn:hover {
+    background-color: #74c05f;
+}
+
+.task-card.completed {
+    opacity: 0.8;
+}
+
+.task-card.completed h3,
+.task-card.completed p {
+    text-decoration: line-through;
+    color: #5e6c84;
+}
+
+.task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+    margin: 10px 0;
+}
+
+.tag-pill {
+    padding: 3px 8px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 500;
+    font-size: 0.75em; /* 12px if parent is 16px */
+}
+
+.subtask-list {
+    margin-top: 10px;
+    min-height: 10px;
+}
+
+.subtask-list .task-card {
+    width: auto;
+    margin-left: 15px;
+    background-color: #f8f9fa;
+}
+
+.add-subtask-to-card-btn {
+    background: none;
+    border: none;
+    color: #5e6c84;
+    cursor: pointer;
+    padding: 5px;
+    margin-top: 5px;
+    width: 100%;
+    text-align: left;
+    border-radius: 3px;
+    font-size: 0.8em;
+}
+
+.add-subtask-to-card-btn:hover {
+    background-color: #e2e4e6;
+}
+
+/* ========================================= */
+/*      DRAG AND DROP FEEDBACK STYLES        */
+/* ========================================= */
+
+/* Style for the card being actively dragged */
+.task-card.sortable-drag {
+    background-color: #f0f0f0 !important; /* A light gray background */
+    transform: rotate(3deg) scale(1.05); /* Lifts and tilts the card slightly */
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25); /* Adds a more pronounced shadow */
+    cursor: grabbing; /* Changes the cursor to a grabbing hand */
+    opacity: 0.9;
+}
+
+/* 
+ * Style for the placeholder (ghost) where the card will be dropped.
+ * This provides a clear visual target for the user.
+*/
+.task-card.sortable-ghost {
+    background-color: #c8ebfb; /* A light, inviting blue */
+    border: 2px dashed #0079bf;
+    opacity: 0.6;
+    box-shadow: none; /* Remove the regular card shadow */
+}
+
+/* Hide the content of the ghost card to make it look like an empty slot */
+.task-card.sortable-ghost > * {
+    visibility: hidden;
+}
+
+/* ========================================= */
+/*      MOBILE RESPONSIVE STYLES             */
+/* ========================================= */
+@media (max-width: 768px) {
+
+    /* --- Status Bar Adjustments (Same as before) --- */
+    .status-bar {
+        padding: 0 10px;
+        height: 55px;
+    }
+    
+    .app-title {
+        font-size: 1.3rem;
+    }
+
+    .controls-group {
+        gap: 15px;
+    }
+
+    .toggle-switch .toggle-label,
+    .add-task-btn .btn-text {
+        display: none;
+    }
+
+    .add-task-btn {
+        height: 70%;
+        aspect-ratio: 1;
+        padding: 0;
+        border-radius: 50%;
+        justify-content: center;
+    }
+
+    .add-task-btn .plus-icon {
+        font-size: 1.5rem;
+        gap: 0;
+    }
+
+    /* --- Task Board & Carousel Layout --- */
+    .tasky-board {
+        /* Remove side padding to allow the list to manage it for snapping */
+        padding: 65px 0 10px 0;
+    }
+
+    .task-list {
+        /* Enable horizontal scrolling */
+        overflow-x: auto;
+        /* Enable scroll snapping for a carousel effect */
+        scroll-snap-type: x mandatory;
+        /* For smooth scrolling on iOS */
+        -webkit-overflow-scrolling: touch; 
+        /* Add padding so the first and last cards don't touch screen edges */
+        padding: 0 15px;
+    }
+
+    .task-list.dragging {
+        /* Disables the scoll snap cause it interferes with the autoscrolling of the vuedraggable library*/
+        scroll-snap-type: none !important;
+    }
+
+    /* Hide the scrollbar for a cleaner look */
+    .task-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .task-card {
+        /* Make cards take up most, but not all, of the screen width */
+        width: 75vw;
+        /* Set a max-width for wider mobile screens/small tablets */
+        max-width: 320px;
+        /* This is crucial: prevents cards from shrinking to fit */
+        flex-shrink: 0;
+        /* This tells the browser where to snap the card */
+        scroll-snap-align: center;
+        margin-bottom: 0; /* The list 'gap' handles spacing */
+    }
+
+    /* --- Modal Adjustments (Same as before) --- */
+    .modal-content {
+        width: calc(100% - 20px);
+        margin: 10px;
+    }
+}

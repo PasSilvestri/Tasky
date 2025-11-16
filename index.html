@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasky</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0079bf"/>
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vuedraggable@4.1.0/dist/vuedraggable.umd.min.js"></script>
+</head>
+<body>
+
+    <div id="app">
+        <!-- Top Status Bar -->
+        <header class="status-bar">
+            <div class="logo-group">
+                <img src="images/icon-512_nobg.png" alt="Tasky Logo" class="logo-icon">
+                <h1 class="app-title">Tasky</h1>
+            </div>
+            <div class="controls-group">
+                <label class="toggle-switch">
+                    <input type="checkbox" v-model="hideCompleted">
+                    <span class="slider"></span>
+                    <span class="toggle-label">Hide Completed</span>
+                </label>
+                <button @click="openModal({taskList: this.tasks})" class="add-task-btn">
+                    <span class="plus-icon">+</span>
+                    <span class="btn-text">Add New Task</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- The Task Modal component -->
+        <task-modal 
+            v-if="isModalOpen"
+            :task="taskBeingEdited"
+            @save="handleTaskSave"
+            @delete="handleTaskDelete"
+            @close="closeModal">
+        </task-modal>
+
+        <!-- Main Task Board -->
+        <div class="tasky-board">
+            <draggable v-model="filteredTasks" :class="{'task-list': true, 'dragging': isDragging}" item-key="id" group="tasks"
+                        :delay="200" :delay-on-touch-only="true" :touch-start-threshold="5"
+                        @start="isDragging = true" @end="isDragging = false">
+                <template #item="{ element: task }">
+                    <task-card 
+                        :task="task"
+                        :level="0"
+                        :on-edit-fn="openModal"
+                        :on-toggle-completion-fn="toggleTaskCompletion"
+                        :on-add-subtask-fn="openModal"
+                        :get-tag-color-fn="getTagColor">
+                    </task-card>
+                </template>
+            </draggable>
+        </div>
+    </div>
+
+
+    <script type="text/x-template" id="task-modal-template">
+        <div class="modal-overlay" @click.self="$emit('close')">
+            <div class="modal-content">
+                <button class="close-btn" @click="$emit('close')">&times;</button>
+                <h2>{{ isNewTask ? 'Create a New Task' : 'Modify Task' }}</h2>
+                <div class="controls">
+                    <input type="text" v-model="taskData.title" placeholder="Task Title">
+                    <textarea v-model="taskData.description" placeholder="Task Description"></textarea>
+                    <input type="text" v-model="tagsString" placeholder="Tags (comma-separated)">
+                </div>
+                <div class="modal-footer">
+                    <button @click="$emit('save', { ...taskData, tags: tagsString.split(',').map(t => t.trim()).filter(Boolean) })" class="add-task-btn modal-save-btn">{{ isNewTask ? 'Add Task' : 'Save Changes' }}</button>
+                    <button v-if="!isNewTask" @click="$emit('delete', taskData.id)" class="delete-task-btn">Delete Task</button>
+                </div>
+            </div>
+        </div>
+    </script>
+
+
+    <script type="text/x-template" id="task-card-template">
+        <div class="task-card" :class="{ completed: task.completed }" :style="{ fontSize: cardFontSize }">
+            <div class="task-card-header">
+                <h3>{{ task.title }}</h3>
+                <div class="task-actions">
+                    <button class="action-btn modify-btn" @click.stop="onEditFn({task})">✏️</button>
+                    <button class="action-btn complete-btn" @click.stop="onToggleCompletionFn(task)">✓</button>
+                </div>
+            </div>
+            <p v-if="task.description">{{ task.description }}</p>
+            
+            <div class="task-meta" v-if="task.tags && task.tags.length">
+                <span v-for="tag in task.tags" :key="tag" class="tag-pill" :style="{ backgroundColor: getTagColorFn(tag) }">
+                    {{ tag }}
+                </span>
+            </div>
+
+            <!-- Recursive Draggable Area for Subtasks -->
+            <draggable v-model="task.subtasks" class="subtask-list" item-key="id" group="'subtasks-' + task.id" :delay="200" :delay-on-touch-only="true" :touch-start-threshold="5">
+                <template #item="{ element: subtask }">
+                    <task-card
+                        :task="subtask"
+                        :level="level + 1"
+                        :on-edit-fn="onEditFn"
+                        :on-toggle-completion-fn="onToggleCompletionFn"
+                        :on-add-subtask-fn="onAddSubtaskFn"
+                        :get-tag-color-fn="getTagColorFn">
+                    </task-card>
+                </template>
+            </draggable>
+
+            <button class="add-subtask-to-card-btn" @click.stop="onAddSubtaskFn({taskList: task.subtasks})">+ Add Subtask</button>
+        </div>
+    </script>
+
+    <script src="script.js"></script>
+</body>
+</html>
