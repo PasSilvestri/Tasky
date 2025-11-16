@@ -75,7 +75,7 @@
                     <input type="text" v-model="tagsString" placeholder="Tags (comma-separated)">
                 </div>
                 <div class="modal-footer">
-                    <button @click="$emit('save', { ...taskData, tags: tagsString.split(',').map(t => t.trim()).filter(Boolean) })" class="add-task-btn modal-save-btn">{{ isNewTask ? 'Add Task' : 'Save Changes' }}</button>
+                    <button @click="$emit('save', { ...taskData, tags: tagsString.split(',').map(t => t.trim()).filter(Boolean) })" class="modal-save-btn">{{ isNewTask ? 'Add Task' : 'Save Changes' }}</button>
                     <button v-if="!isNewTask" @click="$emit('delete', taskData.id)" class="delete-task-btn">Delete Task</button>
                 </div>
             </div>
@@ -88,8 +88,8 @@
             <div class="task-card-header">
                 <h3>{{ task.title }}</h3>
                 <div class="task-actions">
-                    <button class="action-btn modify-btn" @click.stop="onEditFn({task})">✏️</button>
-                    <button class="action-btn complete-btn" @click.stop="onToggleCompletionFn(task)">✓</button>
+                    <button class="action-btn modify-btn" @click.stop="onEditFn({task})"><i class="fa fa-pencil"></i></button>
+                    <button class="action-btn complete-btn" @click.stop="onToggleCompletionFn(task)"><i class="fa fa-check"></i></button>
                 </div>
             </div>
             <p v-if="task.description">{{ task.description }}</p>

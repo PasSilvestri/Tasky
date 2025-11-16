@@ -190,6 +190,18 @@ body {
 
 .modal-save-btn {
     flex-grow: 1; /* Allow the save button to take up available space */
+    background-color: #5aac44;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .delete-task-btn {
@@ -202,6 +214,7 @@ body {
     font-weight: bold;
     margin-left: 10px;
     transition: background-color 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .delete-task-btn:hover {
